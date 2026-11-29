@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>B3 — Predicting Star Ratings of Women's E-Commerce Reviews</title>
+  <style>
+    @page { size: A4; margin: 12mm 14mm; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; color: #233244; font-family: Arial, Helvetica, sans-serif;
+      font-size: 9pt; line-height: 1.32;
+    }
+    .page { break-after: page; page-break-after: always; }
+    .page:last-child { break-after: auto; page-break-after: auto; }
+    h1 { margin: 0; color: #18334c; font-size: 21pt; line-height: 1.1; }
+    h2 {
+      margin: 9pt 0 3pt; color: #1d5b73; font-size: 11pt;
+      border-bottom: 1px solid #d5e0e7; padding-bottom: 2pt;
+    }
+    h3 { margin: 6pt 0 2pt; font-size: 9pt; color: #18334c; }
+    p { margin: 3pt 0 5pt; }
+    .subtitle { color: #597083; margin: 5pt 0 10pt; font-size: 10pt; }
+    .abstract {
+      background: #f0f5f7; border-left: 3px solid #39768a;
+      padding: 7pt 9pt; margin: 8pt 0;
+    }
+    .abstract strong { color: #18334c; }
+    table {
+      width: 100%; border-collapse: collapse; margin: 4pt 0 7pt;
+      font-size: 8pt;
+    }
+    th { background: #e8f0f3; color: #18334c; text-align: left; }
+    th, td { padding: 3pt 5pt; border: 1px solid #d7e0e5; }
+    .num { text-align: right; white-space: nowrap; }
+    .small { font-size: 7.7pt; color: #536779; }
+    .matrix th, .matrix td { text-align: center; padding: 3pt; }
+    .matrix th:first-child { text-align: left; }
+    .figure { display: block; width: 68%; max-height: 145pt; object-fit: contain; margin: 5pt auto; }
+    .callout {
+      background: #f7f8fa; border-radius: 4px; padding: 6pt 8pt;
+      margin: 4pt 0;
+    }
+    .examples p { margin: 3pt 0 5pt; }
+    .footer {
+      margin-top: 7pt; border-top: 1px solid #d5e0e7; padding-top: 4pt;
+      color: #647789; font-size: 7.5pt;
+    }
+    @media screen {
+      body { background: #edf1f4; padding: 18px; }
+      .page {
+        max-width: 800px; min-height: 1080px; margin: 0 auto 18px;
+        padding: 42px 52px; background: white; box-shadow: 0 2px 12px #0002;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <article class="page">
+      <header>
+        <h1>Predicting Star Ratings of Women's E-Commerce Reviews</h1>
+        <p class="subtitle">B3 Machine Learning Project · Five-class text classification</p>
+      </header>
+
+      <section class="abstract">
+        <strong>Abstract.</strong> This project predicts 1–5 star ratings for
+        clothing reviews using review text and structured reviewer/product
+        context. A balanced Logistic Regression model achieved the strongest
+        validation Macro-F1 (0.4469). On the untouched 3,397-review test set it
+        achieved 0.6197 accuracy, 0.4730 Macro-F1, 0.6291 Weighted-F1, and
+        0.4701 ordinal MAE. Most errors were between adjacent high ratings,
+        especially four and five stars.
+      </section>
+
+      <section>
+        <h2>1. Introduction and problem statement</h2>
+        <p>
+          Online retailers receive large volumes of customer feedback. A
+          five-class rating predictor can summarize review sentiment, but star
+          ratings are subjective and reviews often combine praise with
+          complaints about fit, sizing, or quality. The task is supervised
+          classification: estimate the provided rating from each review without
+          using post-review recommendation information.
+        </p>
+      </section>
+
+      <section>
+        <h2>2. Dataset, cleaning, and exploratory analysis</h2>
+        <p>
+          The Kaggle Women's E-Commerce Clothing Reviews CSV contains 23,486
+          records. Removing 845 records without review text yielded the
+          22,641-row cleaned dataset. A stratified split produced 15,848
+          training, 3,396 validation, and 3,397 test records (approximately
+          70/15/15). Rating imbalance is substantial: 55.39% of cleaned reviews
+          have five stars, compared with 3.63% one-star reviews. Reviewer age
+          averages 43.3 years; mean review length is 326 characters.
+        </p>
+        <p>
+          Exploratory plots examine rating counts, review length by rating,
+          reviewer age, and rating composition by department. The skew toward
+          five stars motivates reporting Macro-F1 and per-class recall in
+          addition to accuracy.
+        </p>
+        <img class="figure" src="../figures/01_rating_distribution.png"
+             alt="Distribution of ratings in the cleaned dataset">
+      </section>
+
+      <section>
+        <h2>3. Feature engineering and methodology</h2>
+        <p>
+          The input text combines review title and body as <em>Full Review</em>;
+          review length is measured in characters. The pipeline uses TF-IDF
+          (up to 20,000 unigram/bigram features, English stop-word removal,
+          minimum document frequency 2, sublinear term frequency), standardized
+          age and review length, log-transformed and standardized positive
+          feedback count, and one-hot encoded division, department, and class.
+          Logistic Regression, Linear SVM, and Random Forest were compared with
+          and without class weighting. Selection used validation Macro-F1.
+          <strong>Recommended IND</strong> was excluded from every model input
+          to prevent target leakage.
+        </p>
+      </section>
+      <p class="footer">B3 · Women's E-Commerce Clothing Reviews · Page 1 of 2</p>
+    </article>
+
+    <article class="page">
+      <header>
+        <h1 style="font-size:17pt">Results, analysis, and conclusion</h1>
+      </header>
+
+      <section>
+        <h2>4. Validation comparison and supporting experiments</h2>
+        <table>
+          <thead><tr><th>Model</th><th class="num">Accuracy</th><th class="num">Macro-F1</th><th class="num">Weighted-F1</th></tr></thead>
+          <tbody>
+            <tr><td>Logistic Regression — unweighted</td><td class="num">0.6422</td><td class="num">0.3942</td><td class="num">0.6022</td></tr>
+            <tr><td>Logistic Regression — balanced</td><td class="num">0.6057</td><td class="num"><strong>0.4469</strong></td><td class="num">0.6144</td></tr>
+            <tr><td>Linear SVM — unweighted</td><td class="num">0.6281</td><td class="num">0.4136</td><td class="num">0.6029</td></tr>
+            <tr><td>Linear SVM — balanced</td><td class="num">0.6190</td><td class="num">0.4213</td><td class="num">0.6087</td></tr>
+            <tr><td>Random Forest — unweighted</td><td class="num">0.5562</td><td class="num">0.1520</td><td class="num">0.4013</td></tr>
+            <tr><td>Random Forest — balanced</td><td class="num">0.6028</td><td class="num">0.4383</td><td class="num">0.5988</td></tr>
+          </tbody>
+        </table>
+        <p>
+          In the Logistic Regression ablation, Text Only scored 0.4465
+          Macro-F1, Structured Only 0.2127, and Combined 0.4469. Text provided
+          nearly all the discriminative signal. Grouping ratings 1–2 as
+          Negative, 3 as Neutral, and 4–5 as Positive yielded validation
+          accuracy 0.8118, Macro-F1 0.6423, and Weighted-F1 0.8221 using the
+          saved three-class model.
+        </p>
+      </section>
+
+      <section>
+        <h2>5. Final five-class test evaluation</h2>
+        <p>
+          The selected balanced Logistic Regression model was evaluated once on
+          the held-out test set: accuracy <strong>0.6197</strong>, Macro-F1
+          <strong>0.4730</strong>, Weighted-F1 <strong>0.6291</strong>, and
+          ordinal MAE <strong>0.4701</strong>. Recall by actual rating was
+          1★ 0.4065, 2★ 0.3276, 3★ 0.4363, 4★ 0.4681, and 5★ 0.7703.
+        </p>
+        <table class="matrix">
+          <thead><tr><th>Actual \ Predicted</th><th>1★</th><th>2★</th><th>3★</th><th>4★</th><th>5★</th></tr></thead>
+          <tbody>
+            <tr><th>1★</th><td>50</td><td>42</td><td>28</td><td>1</td><td>2</td></tr>
+            <tr><th>2★</th><td>29</td><td>76</td><td>102</td><td>23</td><td>2</td></tr>
+            <tr><th>3★</th><td>34</td><td>81</td><td>185</td><td>94</td><td>30</td></tr>
+            <tr><th>4★</th><td>9</td><td>38</td><td>109</td><td>345</td><td>236</td></tr>
+            <tr><th>5★</th><td>9</td><td>19</td><td>57</td><td>347</td><td>1449</td></tr>
+          </tbody>
+        </table>
+        <p class="small">
+          Rows are actual ratings; columns are predicted ratings. The largest
+          adjacent confusion is 4★/5★ (583 errors in both directions), followed
+          by 3★/4★ (203). Five-star recall is strongest, while low-rating recall
+          is weaker; only 50 of 123 actual one-star reviews are correctly
+          classified.
+        </p>
+      </section>
+
+      <section class="examples">
+        <h2>6. Misclassified examples and interpretation</h2>
+        <p><strong>Actual 5★ → predicted 4★:</strong> “Pretty blouse”; the
+          review focuses on sizing uncertainty and possible shrinkage. The
+          reservations may weaken an otherwise positive title.</p>
+        <p><strong>Actual 4★ → predicted 5★:</strong> A review praises a
+          versatile, cute blouse and says it fits, with only a mild “slightly
+          large” caveat. Positive language may dominate.</p>
+        <p><strong>Actual 2★ → predicted 3★:</strong> The reviewer likes the
+          brand, color, and material but says the item runs small and will be
+          returned. Conflicting positive and negative cues can pull the
+          estimate toward the middle.</p>
+      </section>
+
+      <section>
+        <h2>7. Conclusion and limitations</h2>
+        <p>
+          Text features substantially outperform structured-only features, and
+          class weighting improves Macro-F1 at some cost to accuracy. The
+          balanced Logistic Regression model is a reasonable interpretable
+          baseline, not a definitive measure of customer satisfaction.
+          Limitations include the imbalanced source ratings, subjective and
+          mixed-tone reviews, weaker recall for minority ratings, and evaluation
+          on a single dataset split. Future work could test ordinal objectives
+          and additional data, with all model choices made on training and
+          validation data only.
+        </p>
+      </section>
+      <p class="footer">B3 · Final evaluation uses the held-out test set only for reporting · Page 2 of 2</p>
+    </article>
+  </main>
+</body>
+</html>
